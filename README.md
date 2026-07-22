@@ -1,106 +1,108 @@
 # decompose
 
 [![skills.sh](https://skills.sh/b/decompose/decompose)](https://skills.sh/)
+> [中文版](README_CN.md) | [English](README.md)
 
-一个 Agent Skill — 分解复杂任务，写自包含 spec，编排执行，标准化 review。
+An Agent Skill that decomposes complex tasks into self-contained specs, orchestrates execution, and reviews results with a standardized verdict system.
 
 ```
-你（贵模型） → 理解需求，拆子任务，写 spec
-plans/       → 001-add-auth-middleware.md（自包含，零上下文可执行）
-其他 agent   → 按 spec 执行，测试，交付
+you (expensive model) → understand requirements, split into sub-tasks, write specs
+plans/                → 001-add-auth-middleware.md (self-contained, zero context needed)
+other agent (cheap)   → execute per spec, test, ship
 ```
 
-## 解决的问题
+## The Problem
 
-Agent 接复杂需求时容易犯的几个问题：
-- **想不全** — 改了一半发现还有模块要改
-- **没纪律** — 改着改着开始「顺便修一下旁边」
-- **没法查** — 做完了不记得为什么选了 A 没选 B
-- **不能接力** — 做一半换 session，要从头再来
+Agents tackling complex tasks often suffer from:
 
-decompose 把这套流程标准化了。
+- **Incomplete thinking** — half-way through realizing more modules need changes
+- **No discipline** — "while I'm here, let me fix this too" creeps in
+- **Untraceable** — no record of why A was chosen over B
+- **No handover** — switching sessions means starting over
 
-## 安装
+Decompose standardizes this workflow.
+
+## Installation
 
 ```bash
-# Agent Skills（推荐，支持 Cursor / Claude Code / Codex）
-npx skills add <owner>/decompose
+# Agent Skills (recommended, supports Cursor / Claude Code / Codex)
+npx skills add yuezi2048/decompose
 
-# 或手动复制
-# Cursor:    复制到 .cursor/skills/decompose/SKILL.md
-# Claude:    复制到 .claude/skills/decompose/SKILL.md
-# 通用:      把 SKILL.md 内容追加到 AGENTS.md 或 CLAUDE.md
+# Or manual copy:
+# Cursor:    copy skills/decompose/ → .cursor/skills/decompose/
+# Claude:    copy skills/decompose/ → .claude/skills/decompose/
+# Generic:   append SKILL.md content to AGENTS.md or CLAUDE.md
 ```
 
-## 快速开始
+## Quick Start
 
-用户只需要说需求：
-
-```
-你：帮我的 Express 应用加 JWT 认证
-
-agent → 自动判断复杂度 → 进入 decompose
-     → 输出 Findings 表（6 个子任务）
-你确认拆法
-     → agent 写 spec → 执行 → review → 完成
-```
-
-### effort 控制
+Just tell the agent what you need:
 
 ```
-/decompose quick <需求>    # 轻量：核心步骤 + 验证门
-/decompose deep <需求>     # 详尽：含边缘情况 + 回滚步骤
+you: Add JWT auth to this Express app
+
+agent → auto-detect complexity → enter decompose
+     → output Findings table (6 sub-tasks)
+you confirm the breakdown
+     → agent writes specs → executes → reviews → done
 ```
 
-## 工作流
+### Effort Control
 
 ```
-用户说需求
-  ↓
-§0 门槛判断 ── 小任务 → 跳过，直接写代码
-  │                  ↘ 复杂任务 → 进入 decompose
-  ↓
-§1 Recon（读取项目结构、命令、约定、git 热点）
-  ↓
-§2 Decompose（拆任务 → Findings 表 → 用户确认）
-  ↓
-§3 Spec（写 spec 到 plans/，自包含检查）
-  ↓
-§4 Execute（按依赖序编排，串行/并行/调研）
-  ↓
-§5 Review（Before/After 表，APPROVE/REVISE/BLOCK）
-  ↓
-§6 Reconcile（跨 session：验证 DONE、刷新 drifted、标记 REJECTED）
+quick: <requirement>     # lightweight: core steps + verification gates
+deep:  <requirement>     # exhaustive: edge cases + rollback steps
 ```
 
-## 核心特性
+## Workflow
 
-| 特性 | 说明 |
-|------|------|
-| **自包含 spec** | 所有上下文内联，没有「as discussed above」。另一个 agent 拿到就能做 |
-| **验证门** | 每步有命令 + 期望输出。完成条件是机器可检查的 |
-| **scope 约束** | in-scope / out-of-scope 写死，不会改到不该改的文件 |
-| **STOP 条件** | 遇到预期外的情况 STOP 回报，不自己糊 |
-| **三种执行策略** | direct（串行）/ parallel（并行）/ explore（只读调研）|
-| **标准化 review** | Before/After 对比表 + APPROVE/REVISE/BLOCK 三态 verdict |
-| **跨 session** | reconcile 检测 drift，刷新 stale plans，退休 dead findings |
-| **跨客户端** | Cursor / Claude Code / Codex 均可使用 |
+```
+User says requirement
+  ↓
+§0 Triage ── simple task → skip, write code directly
+  │                   ↘ complex task → enter decompose
+  ↓
+§1 Recon (project structure, commands, conventions, git hotspots)
+  ↓
+§2 Decompose (break down → Findings table → user confirms)
+  ↓
+§3 Spec (write spec to plans/, self-containment check)
+  ↓
+§4 Execute (dependency-ordered, serial/parallel/explore)
+  ↓
+§5 Review (Before/After table, APPROVE/REVISE/BLOCK)
+  ↓
+§6 Reconcile (cross-session: verify DONE, refresh drifted, retire DEAD)
+```
 
-## 与 shifu / improve 的关系
+## Core Features
+
+| Feature | Description |
+|---------|-------------|
+| **Self-contained specs** | All context inlined. "As discussed above" is forbidden. Another agent can execute it cold |
+| **Verification gates** | Every step has a command + expected output. Done criteria are machine-checkable |
+| **Scope enforcement** | In-scope / out-of-scope locked down. No wandering into unrelated files |
+| **STOP conditions** | When reality doesn't match the spec, stop and report — never improvise |
+| **Three execution strategies** | direct (serial) / parallel (sub-agents) / explore (read-only) |
+| **Standardized review** | Before/After diff table + APPROVE/REVISE/BLOCK verdict |
+| **Cross-session** | Reconcile detects drift, refreshes stale plans, retires dead findings |
+| **Cross-client** | Works with Cursor / Claude Code / Codex / any agent |
+
+## Comparison with shifu / improve
 
 | | decompose | shifu | improve |
 |---|-----------|-------|---------|
-| **定位** | 任务分解 + 编排执行 | 任务分解 | 代码库审计 |
-| **执行** | ✅ 自适应编排 | ✅ execute all | ✅ execute |
-| **review** | ✅ 标准化 Before/After | ✅ 三态 verdict | ✅ 三态 verdict |
-| **reconcile** | ✅ 跨 session | ✅ reconcile | ✅ reconcile |
-| **知识库集成** | ✅ 可选（查历史经验） | ❌ | ❌ |
+| **Scope** | Task decomposition + execution | Task decomposition | Codebase auditing |
+| **Execution** | ✅ Adaptive orchestration | ✅ execute all | ✅ execute |
+| **Review** | ✅ Standardized Before/After | ✅ 3-state verdict | ✅ 3-state verdict |
+| **Reconcile** | ✅ Cross-session | ✅ reconcile | ✅ reconcile |
+| **Knowledge base** | ✅ Optional (query history) | ❌ | ❌ |
 
-decompose = shifu 的任务分解 + improve 的审计/审查机制 + 可插拔知识库。
+decompose = shifu's task decomposition + improve's audit/review mechanism + pluggable knowledge base.
 
-## 输出示例
+## Example Output
 
-详见 [examples/001-jwt-auth-example.md](examples/001-jwt-auth-example.md)。
+See [examples/001-jwt-auth-example.md](examples/001-jwt-auth-example.md) for a complete walkthrough.
 
 ## License
 
