@@ -1,0 +1,15 @@
+{
+  "name": "decompose",
+  "owner": {
+    "name": "BugVault"
+  },
+  "metadata": {
+    "description": "Multi-client marketplace catalog for the decompose skill."
+  },
+  "plugins": [
+    {
+      "name": "decompose",
+      "source": "./"
+    }
+  ]
+}
