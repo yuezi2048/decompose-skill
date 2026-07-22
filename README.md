@@ -26,7 +26,7 @@ Decompose standardizes this workflow.
 
 ```bash
 # Agent Skills (recommended, supports Cursor / Claude Code / Codex)
-npx skills add yuezi2048/decompose
+npx skills add <owner>/decompose
 
 # Or manual copy:
 # Cursor:    copy skills/decompose/ → .cursor/skills/decompose/
@@ -36,23 +36,40 @@ npx skills add yuezi2048/decompose
 
 ## Quick Start
 
-Just tell the agent what you need:
+Just tell the agent what you need via the `/decompose` command:
 
+**Step 1 — You invoke decompose:**
 ```
-you: Add JWT auth to this Express app
+/decompose Add JWT auth to this Express app
+```
 
-agent → auto-detect complexity → enter decompose
-     → output Findings table (6 sub-tasks)
-you confirm the breakdown
-     → agent writes specs → executes → reviews → done
+**Step 2 — Agent outputs a Findings table:**
 ```
+| # | Sub-task | Depends on | Strategy | Effort |
+|---|----------|------------|----------|--------|
+| 1 | Survey existing auth mechanism | — | explore | S |
+| 2 | Add JWT dependency & config | 1 | direct | S |
+| 3 | Implement auth middleware | 1 | direct | M |
+| 4 | Add login/register routes | 2,3 | parallel | M |
+| 5 | Protect existing routes | 3 | direct | S |
+| 6 | Add tests | 4,5 | parallel | S |
+
+Rejected alternatives:
+  - OAuth2 integration: not needed now, extra dep > benefit
+```
+
+**Step 3 — You confirm the breakdown.** Then agent writes specs and executes.
 
 ### Effort Control
 
+Use `quick` or `deep` modifiers:
+
 ```
-quick: <requirement>     # lightweight: core steps + verification gates
-deep:  <requirement>     # exhaustive: edge cases + rollback steps
+/decompose quick add JWT auth     # lightweight: core steps + verification gates
+/decompose deep refactor payments  # exhaustive: edge cases + rollback steps
 ```
+
+Default is `standard` when neither is specified.
 
 ## Workflow
 

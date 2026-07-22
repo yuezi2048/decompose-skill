@@ -35,23 +35,40 @@ npx skills add <owner>/decompose
 
 ## 快速开始
 
-用户只需要说需求：
+通过 `/decompose` 命令告诉 agent 你的需求：
 
+**Step 1 — 调用 decompose：**
 ```
-你：帮我的 Express 应用加 JWT 认证
-
-agent → 自动判断复杂度 → 进入 decompose
-     → 输出 Findings 表（6 个子任务）
-你确认拆法
-     → agent 写 spec → 执行 → review → 完成
+/decompose 给 Express 加 JWT 认证
 ```
 
-### effort 控制
+**Step 2 — Agent 输出 Findings 表：**
+```
+| # | 子任务 | 依赖 | 策略 | 代价 |
+|---|--------|------|------|------|
+| 1 | 调研现有认证机制 | — | explore | S |
+| 2 | 添加 JWT 依赖和配置 | 1 | direct | S |
+| 3 | 实现 auth 中间件 | 1 | direct | M |
+| 4 | 添加 login/register 路由 | 2,3 | parallel | M |
+| 5 | 保护现有路由 | 3 | direct | S |
+| 6 | 补充测试 | 4,5 | parallel | S |
+
+拒绝记录：
+  - OAuth2 集成：当前不需要，额外依赖 > 收益
+```
+
+**Step 3 — 你确认拆法。** agent 开始写 spec → 执行 → review。
+
+### Effort 控制
+
+使用 `quick` 或 `deep` 修饰：
 
 ```
-/decompose quick <需求>    # 轻量：核心步骤 + 验证门
-/decompose deep <需求>     # 详尽：含边缘情况 + 回滚步骤
+/decompose quick 给 Express 加 JWT    # 轻量：核心步骤 + 验证门
+/decompose deep  重构支付模块           # 详尽：边缘情况 + 回滚步骤
 ```
+
+不指定时默认 `standard`。
 
 ## 工作流
 

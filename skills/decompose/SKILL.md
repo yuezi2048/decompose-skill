@@ -31,25 +31,15 @@ npx skills add <owner>/decompose
 
 ## 基础用法
 
-用户只需要说需求，agent 自动处理：
+通过 `/decompose` 命令触发：
 
 ```
-用户：帮我的 Express 应用加 JWT 认证
-  → agent 自动判断复杂度
-  → 复杂 → 自动进入 decompose 流程
-  → 输出 Findings 表
-  → 用户确认拆法
-  → agent 写 spec → 执行 → review → 完成
+/decompose 给 Express 加 JWT 认证
+/decompose quick 修复登录页样式      # quick 模式
+/decompose deep 重构支付模块          # deep 模式
 ```
 
-### effort 级别控制
-
-用户可在需求中附加 `quick` / `deep` 来控制分析深度：
-
-```
-用户：quick 帮我把这个模块重构成 TypeScript
-  → quick 模式：轻量 Recon，2-4 个子任务，核心验证门
-```
+Agent 自动判断复杂度，输出 Findings 表，你确认拆法后写 spec 执行。
 
 ---
 
