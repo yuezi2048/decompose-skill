@@ -8,7 +8,6 @@ description: "分解复杂任务 → 写自包含 spec → 编排执行 → revi
 分解任何复杂任务：理解全貌 → 拆成子任务 → 写自包含 spec → 按依赖序编排执行 → 标准化 review → 跨 session 管理。
 
 > 和 preflight（开工查坑）+ postflight（完工归档）配合可构成完整流水线，但 decompose 本身是独立的——可单独使用。
-> 如果项目已初始化 spec-kit（检测 `.specify/`），decompose 会自动利用其 constitution 和 spec 产物作为输入。
 
 ---
 
@@ -90,35 +89,6 @@ Agent 自动判断任务复杂度，决定是否走 decompose 流程：
 ### 知识库查坑（可选）
 
 如果项目有历史经验库（如 BugVault、CLAUDE.md 中的坑点记录），在拆任务前检索相关经验和约定，注入 spec 的注意事项。
-
-### spec-kit 集成检测（可选）
-
-如果项目已初始化 [spec-kit](https://github.com/github/spec-kit)（检测 `.specify/` 目录是否存在）：
-
-| 条件 | 行为 |
-|------|------|
-| `.specify/memory/constitution.md` 存在 | 读取项目原则 → 纳入 Findings 参考，确保拆解符合项目规范 |
-| `specs/` 目录有现有 spec | 加载作为上下文，避免重复调研 |
-| `tasks.md` 存在 | 直接映射到 decompose 的 Findings 表依赖分析 |
-| 未初始化 spec-kit | 输出提示「可选：`specify init` 可安装 spec-kit 增强需求定义环节」 |
-
-**如果同时有 spec-kit 和 plans/**：以 `plans/` 为准（decompose 的执行计划），spec-kit 产物作为参考输入。
-
-### 配套 Skill 流水线
-
-如果项目也安装了以下配套 skill，可组合使用：
-
-```
-preflight → decompose → postflight → doc-* → git-commit
-  ↑查坑       ↑拆+做      ↑归档         ↑记录    ↑提交
-```
-
-| Skill | 阶段 | 说明 |
-|-------|------|------|
-| preflight | 开工前 | 查历史坑 + 项目约定 |
-| postflight | 完工后 | 判断修改类型 → 分发归档 |
-| doc-adr/bug/path | 归档时 | 记录架构决策 / Bug 修复 / 改动 |
-| git-commit | 最后 | 标准提交 |
 
 ### effort 级别
 

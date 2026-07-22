@@ -26,7 +26,7 @@ Decompose standardizes this workflow.
 
 ```bash
 # Agent Skills (recommended, supports Cursor / Claude Code / Codex)
-npx skills add yuezi2048/decompose-skill
+npx skills add <owner>/decompose
 
 # Or manual copy:
 # Cursor:    copy skills/decompose/ → .cursor/skills/decompose/
@@ -104,37 +104,6 @@ User says requirement
 | **Standardized review** | Before/After diff table + APPROVE/REVISE/BLOCK verdict |
 | **Cross-session** | Reconcile detects drift, refreshes stale plans, retires dead findings |
 | **Cross-client** | Works with Cursor / Claude Code / Codex / any agent |
-| **spec-kit integration** | §1 Recon auto-detects `.specify/`, loads constitution & spec artifacts |
-
-## Companion Skills
-
-| Skill | Role | Location |
-|-------|------|----------|
-| **decompose** (core) | Decompose → orchestrate → review | `skills/decompose/` |
-| **preflight** (optional) | Pre-work: check historical bugs + conventions | `skills/preflight/` |
-| **postflight** (optional) | Post-work: change type dispatch | `skills/postflight/` |
-| **doc-adr** (optional) | Record architecture decisions | `skills/doc-adr/` |
-| **doc-bug** (optional) | Record bug fixes | `skills/doc-bug/` |
-| **doc-path** (optional) | Record optimizations/refactors | `skills/doc-path/` |
-| **git-commit** (optional) | Standard commit flow | `skills/git-commit/` |
-
-Full pipeline: `preflight → decompose → postflight → doc-* → git-commit`
-
-## spec-kit Integration
-
-This project complements [GitHub Spec Kit](https://github.com/github/spec-kit) rather than competing:
-
-| Phase | spec-kit | decompose |
-|-------|----------|-----------|
-| Requirements (specify) | ✅ `/speckit.specify` | ❌ N/A |
-| Tech plan (plan) | ✅ `/speckit.plan` | ❌ N/A |
-| Task breakdown | ⚠️ `/speckit.tasks` (checklist) | ✅ Findings table + dependency graph |
-| Execution orchestration | ❌ serial-only implement | ✅ parallel/serial adaptive |
-| Standardized review | ❌ N/A | ✅ 3-state Verdict |
-| Cross-session | ❌ N/A | ✅ Reconcile |
-
-decompose auto-detects `.specify/` in §1 Recon and loads constitution as reference.
-Both can coexist — spec-kit defines what to build, decompose orchestrates how to build it.
 
 ## Comparison with shifu / improve
 
