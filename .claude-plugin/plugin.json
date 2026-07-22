@@ -5,8 +5,8 @@
   "author": {
     "name": "BugVault"
   },
-  "homepage": "https://github.com/your-org/decompose-skill",
-  "repository": "https://github.com/your-org/decompose-skill",
+  "homepage": "https://github.com/yuezi2048/decompose-skill",
+  "repository": "https://github.com/yuezi2048/decompose-skill",
   "license": "MIT",
   "keywords": ["task-decomposition", "planning", "agents", "code-review", "workflow"]
 }

@@ -128,6 +128,112 @@ STOP 条件触发记录：pydantic-settings 不兼容 `list[str]` 逗号分隔�
 >8 文件，跨服务      走 decompose     +~25s（比例更低）
 ```
 
+## spec-kit 集成（v2 规划）
+
+> 设计决策记录：2025-07-22。结论：弱集成，不取代 decompose 核心。
+
+### 参考来源
+
+| 来源 | 借鉴了什么 | 链接 |
+|------|-----------|------|
+| **spec-kit** (GitHub) | §1 Recon 集成 detection、constitution 作为 Findings 输入 | `github.com/github/spec-kit` |
+
+### 决策背景
+
+spec-kit 是 GitHub 官方的 Spec-Driven Development (SDD) 工具集，覆盖需求定义到任务生成（constitution → specify → plan → tasks）。其优势在"定义层"，但执行层空白（仅串行 implement）。
+
+decompose-skill 的优势在"执行层"（编排执行、review、reconcile），需求定义层空白。
+
+两者互补，非竞争。
+
+### 集成方案：弱集成（§1 Recon 检测）
+
+在 §1 Recon 中加入可选的 spec-kit 检测分支：
+
+```
+§1 Recon
+  ├── 标准项（必做）
+  │   ├── README / 目录结构
+  │   ├── 构建/测试命令
+  │   ├── 库约定
+  │   ├── git 热点
+  │   └── 设计文档/ADR
+  ├── 知识库查坑（可选，preflight）
+  │   └── 查 Bug 经验和约定
+  └── spec-kit 集成（可选，检测 .specify/）
+      ├── 读取 .specify/memory/constitution.md → Findings 参考
+      ├── 读取 specs/ 或 tasks.md → 依赖分析
+      └── 提示：可用 /speckit.specify、/speckit.plan 定义需求和方案
+```
+
+**不做的：**
+- 不取代 §3 Spec 模板（decompose 的 plan-template 更侧重"执行指南"）
+- 不取代 §4 Execute（spec-kit 的 implement 只有串行）
+- 不取代 §5 Review / §6 Reconcile
+
+### 实测结论
+
+| 场景 | 最佳方案 |
+|------|---------|
+| 从零写项目 | spec-kit 定义需求 → decompose 编排执行 |
+| 已有项目加功能 | preflight 查坑 → decompose 拆+做+审 |
+| 新项目快速原型 | spec-kit specify→plan→implement 直接跑 |
+| 复杂遗留系统改造 | preflight 查坑 → decompose deep 拆+做+审 |
+
+---
+
+## 配套 Skill 纳入（v2）
+
+### 来源
+
+Reasonix 框架中成熟的 6 个 skill，改写适配后纳入 decompose-skill 项目作为可选配套。
+
+| Skill | 原依赖 | 改写方向 |
+|-------|--------|---------|
+| **preflight** | BugVault MCP (`bugvault_retrieve_bug_experience`) | 保留 core 逻辑，MCP 调用改为可选；无 MCP 时跳过查坑，输出「无 BugVault」 |
+| **postflight** | `run_skill()` 分发子 skill | 简化为独立归档流程：判断类型 → 写文档 |
+| **git-commit** | Reasonix 授权标记 `/tmp/.reasonix-commit-auth` | 简化为标准 git add + commit 流程 |
+| **doc-adr** | — | 直接复制，无外部依赖 |
+| **doc-bug** | — | 直接复制，无外部依赖 |
+| **doc-path** | — | 直接复制，无外部依赖 |
+
+### 文件结构
+
+```
+skills/
+├── decompose/              ← 核心：任务分解与编排执行
+│   ├── SKILL.md
+│   └── references/
+│       └── plan-template.md
+├── preflight/              ← 可选：开工查坑
+│   └── SKILL.md
+├── postflight/             ← 可选：完工归档分发器
+│   └── SKILL.md
+├── git-commit/             ← 可选：提交代码
+│   └── SKILL.md
+├── doc-adr/                ← 可选：归档架构决策
+│   └── SKILL.md
+├── doc-bug/                ← 可选：归档 Bug 修复
+│   └── SKILL.md
+└── doc-path/               ← 可选：归档优化/重构
+    └── SKILL.md
+```
+
+### 关系图
+
+```
+preflight ──→ decompose ──→ postflight
+  ↑                          │
+  │                    ┌─────┴──────┐
+  │              doc-adr  doc-bug  doc-path
+  │                          │
+  │                     git-commit
+  │                          │
+  └──────────────────── 完成 ┘
+```
+
+---
+
 ## 文件清单
 
 ```
@@ -138,11 +244,25 @@ decompose-skill/
 ├── .claude-plugin/
 │   ├── plugin.json
 │   └── marketplace.json
-├── skills/decompose/
-│   ├── SKILL.md                    ← 主 skill（344 行）
-│   └── references/
-│       └── plan-template.md        ← Spec 模板
+├── skills/
+│   ├── decompose/
+│   │   ├── SKILL.md                ← 核心 skill
+│   │   └── references/
+│   │       └── plan-template.md
+│   ├── preflight/
+│   │   └── SKILL.md
+│   ├── postflight/
+│   │   └── SKILL.md
+│   ├── git-commit/
+│   │   └── SKILL.md
+│   ├── doc-adr/
+│   │   └── SKILL.md
+│   ├── doc-bug/
+│   │   └── SKILL.md
+│   └── doc-path/
+│       └── SKILL.md
 ├── examples/
-│   └── 001-jwt-auth-example.md     ← 输出示例
-└── doc/                            ← 本文件所在（从 BugVault 复制过来）
+│   └── 001-jwt-auth-example.md
+└── doc/
+    └── DESIGN.md
 ```

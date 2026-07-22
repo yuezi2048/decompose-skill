@@ -25,7 +25,7 @@ decompose 把这套流程标准化了。
 
 ```bash
 # Agent Skills（推荐，支持 Cursor / Claude Code / Codex）
-npx skills add <owner>/decompose
+npx skills add yuezi2048/decompose-skill
 
 # 或手动复制
 # Cursor:    复制到 .cursor/skills/decompose/SKILL.md
@@ -103,6 +103,37 @@ npx skills add <owner>/decompose
 | **标准化 review** | Before/After 对比表 + APPROVE/REVISE/BLOCK 三态 verdict |
 | **跨 session** | reconcile 检测 drift，刷新 stale plans，退休 dead findings |
 | **跨客户端** | Cursor / Claude Code / Codex 均可使用 |
+| **spec-kit 集成** | §1 Recon 自动检测 `.specify/`，读取 constitution 和 spec 产物 |
+
+## 配套 Skill 流水线
+
+| Skill | 作用 | 安装位置 |
+|-------|------|---------|
+| **decompose**（核心） | 拆任务 → 编排执行 → review | `skills/decompose/` |
+| **preflight**（可选） | 开工查历史坑 + 项目约定 | `skills/preflight/` |
+| **postflight**（可选） | 完工归档分发 | `skills/postflight/` |
+| **doc-adr**（可选） | 记录架构决策 | `skills/doc-adr/` |
+| **doc-bug**（可选） | 记录 Bug 修复 | `skills/doc-bug/` |
+| **doc-path**（可选） | 记录优化/重构 | `skills/doc-path/` |
+| **git-commit**（可选） | 标准提交流程 | `skills/git-commit/` |
+
+完整流水线：`preflight → decompose → postflight → doc-* → git-commit`
+
+## spec-kit 集成
+
+本项目与 [GitHub Spec Kit](https://github.com/github/spec-kit) 互补而非竞争：
+
+| 环节 | spec-kit | decompose |
+|------|----------|-----------|
+| 需求定义（specify） | ✅ `/speckit.specify` | ❌ 无 |
+| 技术方案（plan） | ✅ `/speckit.plan` | ❌ 无 |
+| 任务分解 | ⚠️ `/speckit.tasks`（checklist） | ✅ Findings 表 + 依赖序 |
+| 执行编排 | ❌ 仅串行 implement | ✅ parallel/serial 自适应 |
+| 标准化 review | ❌ 无 | ✅ 三态 Verdict |
+| 跨 session | ❌ 无 | ✅ Reconcile |
+
+decompose 在 §1 Recon 自动检测 `.specify/`，读取 constitution 作为参考输入。
+两者可同项目共存——spec-kit 定义需求，decompose 编排执行。
 
 ## 与 shifu / improve 的关系
 

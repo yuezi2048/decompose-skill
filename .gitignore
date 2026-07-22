@@ -1,2 +1,8 @@
 node_modules/
 .DS_Store
+refer/
+
+# spec-kit local config (develop decompose-skill itself)
+.specify/
+.uv-cache/
+bin/
